@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ELITE AUTO</title>
+<style>
+:root {
+  --bg: #080c10;
+  --panel: #0d1117;
+  --border: #1a2233;
+  --accent: #00d4ff;
+  --accent2: #7c3aed;
+  --green: #00ff88;
+  --red: #ff4444;
+  --yellow: #f59e0b;
+  --text: #e2e8f0;
+  --muted: #4a5568;
+  --mono: 'Courier New', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);min-height:100vh;overflow-x:hidden}
+
+/* Grid scanlines overlay */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,212,255,0.015) 2px,rgba(0,212,255,0.015) 4px);
+  pointer-events:none;z-index:0;
+}
+
+.container{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:12px}
+
+/* Header */
+.header{text-align:center;padding:20px 0 16px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.header-title{font-size:22px;font-weight:700;letter-spacing:4px;color:var(--accent);text-shadow:0 0 20px rgba(0,212,255,0.5)}
+.header-sub{font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:4px}
+.status-bar{display:flex;justify-content:center;gap:16px;margin-top:10px;font-size:10px}
+.status-item{display:flex;align-items:center;gap:4px;color:var(--muted)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* Engine Card */
+.engine-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px;position:relative;overflow:hidden}
+.engine-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.engine-card.bing::before{background:linear-gradient(90deg,transparent,var(--accent2),transparent)}
+
+.engine-label{font-size:9px;letter-spacing:3px;color:var(--muted);margin-bottom:10px}
+.engine-name{font-size:16px;font-weight:700;letter-spacing:2px;margin-bottom:12px}
+.engine-card .engine-name{color:var(--accent)}
+.engine-card.bing .engine-name{color:var(--accent2)}
+
+/* Counter */
+.counter-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.counter-display{font-size:32px;font-weight:700;letter-spacing:2px;color:var(--accent);font-family:var(--mono)}
+.engine-card.bing .counter-display{color:var(--accent2)}
+.counter-sep{font-size:14px;color:var(--muted);margin:0 4px}
+.counter-total{font-size:18px;color:var(--muted)}
+.status-badge{font-size:9px;letter-spacing:2px;padding:4px 10px;border-radius:4px;border:1px solid;text-transform:uppercase}
+.badge-ready{color:var(--green);border-color:var(--green);background:rgba(0,255,136,0.05)}
+.badge-running{color:var(--yellow);border-color:var(--yellow);background:rgba(245,158,11,0.05);animation:blink 1s infinite}
+.badge-done{color:var(--accent);border-color:var(--accent);background:rgba(0,212,255,0.05)}
+.badge-hold{color:var(--red);border-color:var(--red);background:rgba(255,68,68,0.05)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.5}}
+
+/* Inputs */
+.input-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.input-group{display:flex;flex-direction:column;gap:4px}
+.input-label{font-size:9px;letter-spacing:2px;color:var(--muted)}
+.input-field{background:#0a0f18;border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:13px;padding:6px 8px;width:100%;outline:none;transition:border-color .2s}
+.input-field:focus{border-color:var(--accent)}
+.engine-card.bing .input-field:focus{border-color:var(--accent2)}
+
+/* Progress */
+.progress-wrap{margin-bottom:12px}
+.progress-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .4s;border-radius:2px}
+.engine-card.bing .progress-fill{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.progress-text{font-size:9px;color:var(--muted);text-align:right;margin-top:3px}
+
+/* Buttons */
+.btn-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+.btn{border:none;border-radius:4px;font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:8px 4px;cursor:pointer;transition:all .15s;text-transform:uppercase}
+.btn-execute{background:linear-gradient(135deg,#0066cc,var(--accent));color:#000;font-weight:700;grid-column:span 2}
+.btn-execute:hover{opacity:0.85;transform:translateY(-1px)}
+.btn-hold{background:rgba(245,158,11,0.15);border:1px solid var(--yellow);color:var(--yellow)}
+.btn-hold:hover{background:rgba(245,158,11,0.25)}
+.btn-reset{background:rgba(255,68,68,0.1);border:1px solid #ff444466;color:var(--red)}
+.btn-reset:hover{background:rgba(255,68,68,0.2)}
+.btn-repeat{background:rgba(124,58,237,0.15);border:1px solid var(--accent2);color:var(--accent2)}
+.btn-repeat:hover{background:rgba(124,58,237,0.25)}
+.btn:active{transform:scale(0.97)}
+
+/* Article display */
+.article-panel{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px;min-height:100px;position:relative}
+.article-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--green),transparent)}
+.article-label{font-size:9px;letter-spacing:3px;color:var(--muted);margin-bottom:8px}
+.article-title{font-size:13px;color:var(--text);line-height:1.5;margin-bottom:6px}
+.article-meta{font-size:10px;color:var(--muted)}
+.article-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:80px;color:var(--muted);font-size:11px;gap:6px}
+.article-icon{font-size:24px;opacity:0.3}
+
+/* Log */
+.log-panel{background:#050810;border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:12px}
+.log-label{font-size:9px;letter-spacing:3px;color:var(--muted);margin-bottom:8px}
+.log-body{height:100px;overflow-y:auto;font-size:10px;line-height:1.8}
+.log-body::-webkit-scrollbar{width:3px}
+.log-body::-webkit-scrollbar-track{background:transparent}
+.log-body::-webkit-scrollbar-thumb{background:var(--border)}
+.log-line{display:flex;gap:8px}
+.log-time{color:var(--muted);flex-shrink:0}
+.log-ok{color:var(--green)}
+.log-err{color:var(--red)}
+.log-info{color:var(--accent)}
+.log-warn{color:var(--yellow)}
+
+/* Tab selector */
+.tab-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.tab-btn{background:var(--panel);border:1px solid var(--border);border-radius:6px;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:2px;padding:10px;cursor:pointer;transition:all .2s;text-transform:uppercase}
+.tab-btn.active-msn{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,0.05)}
+.tab-btn.active-bing{border-color:var(--accent2);color:var(--accent2);background:rgba(124,58,237,0.05)}
+.engine-section{display:none}
+.engine-section.active{display:block}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-title">⚡ ELITE AUTO</div>
+    <div class="header-sub">AUTOMATION SYSTEM v2.0</div>
+    <div class="status-bar">
+      <div class="status-item"><div class="dot"></div> ONLINE</div>
+      <div class="status-item">● OPERATOR: USER</div>
+    </div>
+  </div>
+
+  <!-- Tab selector -->
+  <div class="tab-row">
+    <button class="tab-btn active-msn" onclick="switchTab('msn')">⚙ ENGINE MSN</button>
+    <button class="tab-btn" onclick="switchTab('bing')" id="tab-bing">⚙ ENGINE BING</button>
+  </div>
+
+  <!-- MSN ENGINE -->
+  <div class="engine-section active" id="section-msn">
+    <div class="engine-card">
+      <div class="engine-label">// AUTOMATION ENGINE</div>
+      <div class="engine-name">ENGINE MSN</div>
+
+      <div class="counter-row">
+        <div style="display:flex;align-items:baseline;gap:2px">
+          <div class="counter-display" id="msn-count">00</div>
+          <div class="counter-sep">/</div>
+          <div class="counter-total" id="msn-total-display">10</div>
+        </div>
+        <div class="status-badge badge-ready" id="msn-badge">READY</div>
+      </div>
+
+      <div class="input-grid">
+        <div class="input-group">
+          <div class="input-label">TARGET</div>
+          <input class="input-field" id="msn-target" type="number" value="10" min="1" max="100">
+        </div>
+        <div class="input-group">
+          <div class="input-label">DELAY MIN</div>
+          <input class="input-field" id="msn-min" type="number" value="8" min="1">
+        </div>
+        <div class="input-group">
+          <div class="input-label">DELAY MAX</div>
+          <input class="input-field" id="msn-max" type="number" value="12" min="1">
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="msn-progress"></div></div>
+        <div class="progress-text" id="msn-progress-text">0%</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-execute" onclick="startEngine('msn')">▶ EXECUTE</button>
+        <button class="btn btn-hold" onclick="holdEngine('msn')">⏸ HOLD</button>
+        <button class="btn btn-reset" onclick="resetEngine('msn')">↺ RESET</button>
+      </div>
+    </div>
+
+    <!-- Article Display -->
+    <div class="article-panel" id="msn-article-panel">
+      <div class="article-label">// CURRENT ARTICLE</div>
+      <div class="article-empty" id="msn-article-empty">
+        <div class="article-icon">📰</div>
+        <div>Artikel akan tampil di sini</div>
+      </div>
+      <div id="msn-article-content" style="display:none">
+        <div class="article-title" id="msn-art-title"></div>
+        <div class="article-meta" id="msn-art-meta"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BING ENGINE -->
+  <div class="engine-section" id="section-bing">
+    <div class="engine-card bing">
+      <div class="engine-label">// SEARCH ENGINE</div>
+      <div class="engine-name">ENGINE BING</div>
+
+      <div class="counter-row">
+        <div style="display:flex;align-items:baseline;gap:2px">
+          <div class="counter-display" id="bing-count">00</div>
+          <div class="counter-sep">/</div>
+          <div class="counter-total" id="bing-total-display">30</div>
+        </div>
+        <div class="status-badge badge-ready" id="bing-badge">STANDBY</div>
+      </div>
+
+      <div class="input-grid" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="input-group">
+          <div class="input-label">TARGET</div>
+          <input class="input-field" id="bing-target" type="number" value="30" min="1" max="200">
+        </div>
+        <div class="input-group">
+          <div class="input-label">DELAY MIN</div>
+          <input class="input-field" id="bing-min" type="number" value="5" min="1">
+        </div>
+        <div class="input-group">
+          <div class="input-label">DELAY MAX</div>
+          <input class="input-field" id="bing-max" type="number" value="10" min="1">
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:12px">
+        <div class="input-label">KEYWORD (kosong = random)</div>
+        <input class="input-field" id="bing-keyword" type="text" placeholder="contoh: berita teknologi">
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="bing-progress"></div></div>
+        <div class="progress-text" id="bing-progress-text">0%</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-execute" style="background:linear-gradient(135deg,var(--accent2),#a855f7)" onclick="startEngine('bing')">▶ EXECUTE</button>
+        <button class="btn btn-hold" onclick="holdEngine('bing')">⏸ HOLD</button>
+        <button class="btn btn-reset" onclick="resetEngine('bing')">↺ RESET</button>
+      </div>
+    </div>
+
+    <!-- Search Display -->
+    <div class="article-panel" id="bing-article-panel">
+      <div class="article-label">// CURRENT SEARCH</div>
+      <div class="article-empty" id="bing-article-empty">
+        <div class="article-icon">🔍</div>
+        <div>Query pencarian akan tampil di sini</div>
+      </div>
+      <div id="bing-article-content" style="display:none">
+        <div class="article-title" id="bing-art-title"></div>
+        <div class="article-meta" id="bing-art-meta"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Log -->
+  <div class="log-panel">
+    <div class="log-label">// SYSTEM ACTIVITY LOG</div>
+    <div class="log-body" id="log-body">
+      <div class="log-line"><span class="log-time">--:--:--</span><span class="log-info">> SYSTEM INITIALIZED...</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────
+const state = {
+  msn: { running:false, hold:false, count:0, timer:null, repeat:false },
+  bing: { running:false, hold:false, count:0, timer:null, repeat:false }
+};
+
+// ─── MSN Article topics ───────────────────────────────────
+const MSN_TOPICS = [
+  {title:'Harga BBM Terbaru 2026 Resmi Diumumkan Pertamina',source:'Kompas',author:'Ahmad Rizki'},
+  {title:'Timnas Indonesia Lolos ke Semifinal Piala AFF',source:'Bola.net',author:'Dian Pratama'},
+  {title:'Apple Umumkan iPhone 17 dengan Fitur AI Canggih',source:'Tekno.id',author:'Budi Santoso'},
+  {title:'Ekonomi Indonesia Tumbuh 5.2 Persen di Kuartal Pertama',source:'CNBC Indonesia',author:'Siti Rahayu'},
+  {title:'BMKG Peringatan Cuaca Ekstrem di Wilayah Jawa',source:'Liputan6',author:'Rini Wulandari'},
+  {title:'Presiden Resmikan Jalan Tol Baru Sepanjang 120 KM',source:'Antara',author:'Hendra Kusuma'},
+  {title:'Netflix Rilis Film Indonesia Terbaru yang Viral',source:'CNNIndonesia',author:'Maya Sari'},
+  {title:'Harga Emas Antam Naik Rp 15.000 per Gram Hari Ini',source:'Detik Finance',author:'Fajar Nugroho'},
+  {title:'Teknologi 5G Kini Tersedia di 50 Kota Indonesia',source:'Tekno Kompas',author:'Eko Prasetyo'},
+  {title:'Gempa 5.8 SR Guncang Sulawesi Tengah Pagi Ini',source:'BMKG News',author:'Andi Wijaya'},
+];
+
+// ─── Bing keywords ────────────────────────────────────────
+const BING_QUERIES = [
+  'berita terbaru Indonesia hari ini','teknologi AI 2026','harga saham IHSG','cuaca Jakarta hari ini',
+  'resep masakan Indonesia','film bioskop terbaru','harga emas hari ini','berita olahraga terkini',
+  'tips kesehatan tubuh','wisata Indonesia terindah','berita politik Indonesia','kurs dollar hari ini',
+  'update COVID Indonesia','game terbaru 2026','berita ekonomi global','smartphone terbaik 2026',
+  'berita bola timnas','prediksi cuaca minggu ini','info lowongan kerja','berita sains terkini',
+];
+
+// ─── Utils ────────────────────────────────────────────────
+function now(){
+  const d=new Date();
+  return [d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');
+}
+function pad(n){return String(n).padStart(2,'0')}
+function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function log(msg,type='info'){
+  const lb=document.getElementById('log-body');
+  const line=document.createElement('div');
+  line.className='log-line';
+  const sym={ok:'✓',err:'✗',info:'>',warn:'!'};
+  line.innerHTML=`<span class="log-time">${now()}</span><span class="log-${type}">${sym[type]||'>'} ${msg}</span>`;
+  lb.appendChild(line);
+  lb.scrollTop=lb.scrollHeight;
+}
+
+// ─── Tab ──────────────────────────────────────────────────
+function switchTab(tab){
+  document.querySelectorAll('.engine-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('section-'+tab).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>{b.className='tab-btn'});
+  const btn = tab==='msn'?document.querySelector('.tab-btn:first-child'):document.getElementById('tab-bing');
+  btn.classList.add(tab==='msn'?'active-msn':'active-bing');
+}
+
+// ─── Update UI ────────────────────────────────────────────
+function updateUI(eng){
+  const s=state[eng];
+  const count=document.getElementById(eng+'-count');
+  const badge=document.getElementById(eng+'-badge');
+  const prog=document.getElementById(eng+'-progress');
+  const progTxt=document.getElementById(eng+'-progress-text');
+  const total=parseInt(document.getElementById(eng+'-target').value)||10;
+
+  count.textContent=pad(s.count);
+  document.getElementById(eng+'-total-display').textContent=total;
+
+  const pct=Math.round((s.count/total)*100);
+  prog.style.width=pct+'%';
+  progTxt.textContent=pct+'%';
+
+  badge.className='status-badge';
+  if(!s.running && s.count===0){badge.classList.add('badge-ready');badge.textContent=eng==='msn'?'READY':'STANDBY';}
+  else if(s.hold){badge.classList.add('badge-hold');badge.textContent='HOLD';}
+  else if(s.running){badge.classList.add('badge-running');badge.textContent='RUNNING';}
+  else if(s.count>=total){badge.classList.add('badge-done');badge.textContent='DONE';}
+}
+
+function showArticle(eng, data){
+  document.getElementById(eng+'-article-empty').style.display='none';
+  document.getElementById(eng+'-article-content').style.display='block';
+  document.getElementById(eng+'-art-title').textContent=data.title;
+  document.getElementById(eng+'-art-meta').textContent=data.meta;
+}
+
+// ─── Engine MSN ───────────────────────────────────────────
+function startEngine(eng){
+  const s=state[eng];
+  if(s.running && !s.hold) return;
+  const target=parseInt(document.getElementById(eng+'-target').value)||10;
+  if(s.count>=target){log(`Target sudah tercapai. Reset dulu.`,'warn');return;}
+
+  s.running=true;s.hold=false;
+  log(`Engine ${eng.toUpperCase()} dijalankan — target: ${target}`,'ok');
+  updateUI(eng);
+  runStep(eng);
+}
+
+function runStep(eng){
+  const s=state[eng];
+  if(s.hold||!s.running) return;
+  const target=parseInt(document.getElementById(eng+'-target').value)||10;
+  const minD=parseInt(document.getElementById(eng+'-min').value)||5;
+  const maxD=parseInt(document.getElementById(eng+'-max').value)||10;
+
+  if(s.count>=target){
+    s.running=false;
+    log(`Engine ${eng.toUpperCase()} — SEMUA MISI SELESAI ✓`,'ok');
+    updateUI(eng);
+    if(s.repeat) setTimeout(()=>{resetEngine(eng,true);startEngine(eng);},3000);
+    return;
+  }
+
+  s.count++;
+  updateUI(eng);
+
+  if(eng==='msn'){
+    const art=MSN_TOPICS[Math.floor(Math.random()*MSN_TOPICS.length)];
+    showArticle('msn',{title:art.title,meta:`${art.source} • ${art.author} • ${now()}`});
+    log(`[MSN] Membaca: "${art.title.substring(0,40)}..."`,'ok');
+  } else {
+    const kw=document.getElementById('bing-keyword').value.trim();
+    const query=kw||BING_QUERIES[Math.floor(Math.random()*BING_QUERIES.length)];
+    showArticle('bing',{title:'🔍 '+query,meta:`Bing Search • Query #${s.count} • ${now()}`});
+    log(`[BING] Mencari: "${query}"`,'ok');
+  }
+
+  const delay=randInt(minD,maxD)*1000;
+  log(`Menunggu ${Math.round(delay/1000)}s...`,'info');
+  s.timer=setTimeout(()=>runStep(eng),delay);
+}
+
+function holdEngine(eng){
+  const s=state[eng];
+  if(!s.running) return;
+  if(!s.hold){
+    s.hold=true;
+    clearTimeout(s.timer);
+    log(`Engine ${eng.toUpperCase()} — DITAHAN`,'warn');
+  } else {
+    s.hold=false;
+    log(`Engine ${eng.toUpperCase()} — DILANJUTKAN`,'ok');
+    runStep(eng);
+  }
+  updateUI(eng);
+}
+
+function resetEngine(eng, silent=false){
+  const s=state[eng];
+  clearTimeout(s.timer);
+  s.running=false;s.hold=false;s.count=0;
+  document.getElementById(eng+'-article-empty').style.display='flex';
+  document.getElementById(eng+'-article-content').style.display='none';
+  if(!silent) log(`Engine ${eng.toUpperCase()} — DIRESET`,'warn');
+  updateUI(eng);
+}
+
+// Init
+updateUI('msn');
+updateUI('bing');
+</script>
+</body>
+</html>
